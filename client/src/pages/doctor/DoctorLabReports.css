@@ -1,0 +1,189 @@
+
+.doctor-lab-reports {
+  padding: 24px;
+  color: #1e293b;
+}
+
+.doctor-lab-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.doctor-lab-heading h1 {
+  margin: 0 0 7px;
+  font-size: 25px;
+}
+
+.doctor-lab-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.doctor-lab-heading button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.doctor-lab-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 190px;
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+}
+
+.doctor-lab-summary span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.doctor-lab-summary strong {
+  font-size: 26px;
+}
+
+.doctor-lab-search {
+  margin-bottom: 18px;
+}
+
+.doctor-lab-search input {
+  width: 100%;
+  max-width: 450px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
+.doctor-lab-list {
+  display: grid;
+  gap: 18px;
+}
+
+.doctor-lab-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.doctor-lab-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.doctor-lab-card-header h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+}
+
+.doctor-lab-card-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.doctor-lab-completed {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.doctor-lab-tests {
+  display: grid;
+  gap: 13px;
+}
+
+.doctor-lab-test {
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.doctor-lab-test h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.doctor-lab-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.doctor-lab-result-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.doctor-lab-result-grid span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.doctor-lab-result-grid strong {
+  font-size: 14px;
+}
+
+.doctor-lab-remarks {
+  margin: 15px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.doctor-lab-note {
+  margin: 17px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.doctor-lab-message {
+  padding: 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+.doctor-lab-error {
+  color: #dc2626;
+}
+
+@media (max-width: 600px) {
+  .doctor-lab-reports {
+    padding: 15px;
+  }
+
+  .doctor-lab-heading {
+    align-items: flex-start;
+  }
+
+  .doctor-lab-heading h1 {
+    font-size: 21px;
+  }
+
+  .doctor-lab-card-header {
+    flex-direction: column;
+  }
+
+  .doctor-lab-result-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,307 @@
+
+.user-management-page {
+  padding: 28px;
+  color: #183448;
+}
+
+.um-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.um-header h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.um-header p {
+  margin: 7px 0 0;
+  color: #7a8996;
+  font-size: 13px;
+}
+
+.um-add-button,
+.um-submit-button {
+  border: none;
+  background: #087f8c;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.um-add-button:hover,
+.um-submit-button:hover {
+  background: #066b76;
+}
+
+.um-success,
+.um-error {
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.um-success {
+  background: #e5f7ee;
+  color: #147447;
+}
+
+.um-error {
+  background: #ffebeb;
+  color: #bd3030;
+}
+
+.um-form,
+.um-table-card {
+  background: white;
+  border: 1px solid #e8edf2;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.um-form h2,
+.um-table-header h2 {
+  margin: 0 0 18px;
+  font-size: 17px;
+}
+
+.um-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.um-form-grid label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.um-form-grid input,
+.um-form-grid select,
+.um-filters input,
+.um-filters select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d8e0e7;
+  border-radius: 6px;
+  outline: none;
+  background: white;
+  font-size: 13px;
+}
+
+.um-form-grid input:focus,
+.um-form-grid select:focus,
+.um-filters input:focus,
+.um-filters select:focus {
+  border-color: #087f8c;
+}
+
+.um-submit-button {
+  margin-top: 20px;
+}
+
+.um-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Summary cards */
+
+.um-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.um-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: white;
+  padding: 20px;
+  border: 1px solid #e8edf2;
+  border-radius: 9px;
+}
+
+.um-summary span {
+  font-size: 12px;
+  color: #7a8996;
+}
+
+.um-summary strong {
+  font-size: 25px;
+}
+
+/* User table */
+
+.um-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.um-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.um-filters input {
+  min-width: 220px;
+}
+
+.um-filters select {
+  min-width: 145px;
+}
+
+.um-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.um-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  text-align: left;
+}
+
+.um-table th,
+.um-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0f3;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.um-table th {
+  background: #f7f9fb;
+  color: #657787;
+  font-weight: 600;
+}
+
+.um-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.um-status.active {
+  color: #13834f;
+  background: #e4f6ec;
+}
+
+.um-status.inactive {
+  color: #bd3030;
+  background: #ffebeb;
+}
+
+.um-status-button {
+  border: none;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.um-status-button.deactivate {
+  color: #b54708;
+  background: #fff1df;
+}
+
+.um-status-button.activate {
+  color: #13834f;
+  background: #e4f6ec;
+}
+
+.um-not-applicable {
+  color: #98a2b3;
+}
+
+.um-loading,
+.um-empty {
+  padding: 25px;
+  text-align: center;
+  color: #7a8996;
+  font-size: 13px;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .um-table-header {
+    align-items: stretch;
+  }
+
+  .um-filters {
+    width: 100%;
+  }
+
+  .um-filters input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .user-management-page {
+    padding: 18px 12px;
+  }
+
+  .um-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .um-header h1 {
+    font-size: 21px;
+  }
+
+  .um-add-button {
+    width: 100%;
+  }
+
+  .um-form {
+    padding: 16px;
+  }
+
+  .um-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .um-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .um-summary > div {
+    padding: 15px;
+  }
+
+  .um-filters {
+    flex-direction: column;
+  }
+
+  .um-filters input,
+  .um-filters select {
+    width: 100%;
+  }
+
+  .um-table-card {
+    padding: 14px;
+  }
+}

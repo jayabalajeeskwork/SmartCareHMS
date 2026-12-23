@@ -1,0 +1,379 @@
+
+.medicine-page {
+  width: 100%;
+  padding: 24px;
+  color: #1e293b;
+}
+
+.medicine-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.medicine-heading h1 {
+  margin: 0 0 7px;
+  font-size: 25px;
+}
+
+.medicine-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.medicine-primary-btn,
+.medicine-modal-actions button:last-child {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+
+.medicine-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(130px, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.medicine-stat {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.medicine-stat span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.medicine-stat strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 25px;
+}
+
+.medicine-toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.medicine-toolbar input {
+  flex: 1;
+}
+
+.medicine-toolbar input,
+.medicine-toolbar select,
+.medicine-toolbar button {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+}
+
+.medicine-toolbar button {
+  cursor: pointer;
+}
+
+.medicine-table-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.medicine-table-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.medicine-table-title h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.medicine-table-title span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.medicine-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.medicine-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+}
+
+.medicine-table th,
+.medicine-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.medicine-table th {
+  background: #f8fafc;
+  color: #475569;
+}
+
+.medicine-table td strong,
+.medicine-table td small {
+  display: block;
+}
+
+.medicine-table td small {
+  margin-top: 5px;
+  color: #64748b;
+}
+
+.medicine-expired-text {
+  color: #dc2626 !important;
+}
+
+.medicine-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.medicine-status.available {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.medicine-status.low {
+  color: #a16207;
+  background: #fef3c7;
+}
+
+.medicine-status.out,
+.medicine-status.expired {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.medicine-status.inactive {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.medicine-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.medicine-actions button {
+  padding: 6px 9px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.medicine-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.medicine-actions .medicine-status-action {
+  color: #b91c1c;
+}
+
+.medicine-empty {
+  padding: 30px;
+  text-align: center;
+  color: #64748b;
+}
+
+.medicine-success,
+.medicine-error {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.medicine-success {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.medicine-error {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.medicine-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.medicine-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.medicine-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.medicine-modal-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.medicine-modal-heading button {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.medicine-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.medicine-form-grid label,
+.medicine-stock-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.medicine-form-grid input,
+.medicine-form-grid select,
+.medicine-stock-modal input,
+.medicine-stock-modal select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+}
+
+.medicine-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.medicine-modal-actions button {
+  padding: 10px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+.medicine-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.medicine-stock-modal {
+  max-width: 420px;
+}
+
+.medicine-stock-modal > p {
+  line-height: 1.8;
+  color: #475569;
+}
+
+.medicine-stock-modal label {
+  margin-top: 15px;
+}
+
+@media (max-width: 1000px) {
+  .medicine-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .medicine-page {
+    padding: 15px;
+  }
+
+  .medicine-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .medicine-heading h1 {
+    font-size: 21px;
+  }
+
+  .medicine-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .medicine-stat {
+    padding: 13px;
+  }
+
+  .medicine-stat strong {
+    font-size: 21px;
+  }
+
+  .medicine-toolbar {
+    flex-direction: column;
+  }
+
+  .medicine-toolbar input,
+  .medicine-toolbar select,
+  .medicine-toolbar button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .medicine-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .medicine-modal {
+    padding: 17px;
+  }
+}
