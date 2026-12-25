@@ -3,6 +3,7 @@ import Prescription from "../models/Prescription.js";
 import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
 import Medicine from "../models/Medicine.js";
+import createNotification from "../utils/createNotification.js";
 
 // =============================================
 // FORMAT PRESCRIPTION RESPONSE
@@ -168,6 +169,42 @@ export const createPrescription = async (req, res) => {
         "appointment",
         "appointmentNo appointmentDate appointmentTime"
       );
+
+    // =========================================
+    // NOTIFICATIONS: PRESCRIPTION CREATED
+    // =========================================
+
+    // Notify patient
+    await createNotification({
+      recipient: patient._id,
+      title: "New Prescription",
+      message: `Dr. ${req.user.name} has created prescription ${prescription.prescriptionNo} for you.`,
+      type: "prescription",
+      sourceModel: "Prescription",
+      sourceId: prescription._id,
+      eventKey: `prescription-created-patient-${prescription._id}`
+    });
+
+    // Find active pharmacists
+    const pharmacists = await User.find({
+      role: "pharmacist",
+      isActive: true
+    }).select("_id");
+
+    // Notify all active pharmacists
+    await Promise.all(
+      pharmacists.map((pharmacist) =>
+        createNotification({
+          recipient: pharmacist._id,
+          title: "New Prescription Available",
+          message: `Prescription ${prescription.prescriptionNo} is ready for dispensing.`,
+          type: "prescription",
+          sourceModel: "Prescription",
+          sourceId: prescription._id,
+          eventKey: `prescription-created-pharmacist-${prescription._id}-${pharmacist._id}`
+        })
+      )
+    );
 
     return res.status(201).json({
       message: "Prescription created successfully.",
@@ -576,8 +613,45 @@ export const dispensePrescription = async (req, res) => {
 
     await prescription.save();
 
-    // Mark saved BEFORE population or response work.
+    // Mark saved BEFORE notification or population work.
     prescriptionSaved = true;
+
+    // =========================================
+    // NOTIFICATIONS: PRESCRIPTION DISPENSED
+    // =========================================
+
+    const dispensingEventKey =
+      `prescription-dispensed-${prescription._id}-${prescription.updatedAt.getTime()}`;
+
+    // Notify patient
+    await createNotification({
+      recipient: prescription.patient,
+      title: allDispensed
+        ? "Prescription Dispensed"
+        : "Prescription Partially Dispensed",
+      message: allDispensed
+        ? `Your prescription ${prescription.prescriptionNo} has been fully dispensed.`
+        : `Your prescription ${prescription.prescriptionNo} has been partially dispensed.`,
+      type: "prescription",
+      sourceModel: "Prescription",
+      sourceId: prescription._id,
+      eventKey: `${dispensingEventKey}-patient`
+    });
+
+    // Notify doctor
+    await createNotification({
+      recipient: prescription.doctor,
+      title: allDispensed
+        ? "Prescription Fully Dispensed"
+        : "Prescription Partially Dispensed",
+      message: `Prescription ${prescription.prescriptionNo} has been ${
+        allDispensed ? "fully" : "partially"
+      } dispensed.`,
+      type: "prescription",
+      sourceModel: "Prescription",
+      sourceId: prescription._id,
+      eventKey: `${dispensingEventKey}-doctor`
+    });
 
     // -----------------------------------------
     // Populate response

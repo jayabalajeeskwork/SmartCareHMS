@@ -1,0 +1,197 @@
+.patient-dashboard {
+  width: 100%;
+  padding: 24px;
+}
+
+.patient-dashboard-heading {
+  margin-bottom: 28px;
+}
+
+.patient-dashboard-heading h1 {
+  margin: 0 0 8px;
+  color: #172033;
+  font-size: 26px;
+}
+
+.patient-dashboard-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.patient-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.patient-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 115px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.patient-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(20, 40, 80, 0.08);
+}
+
+.patient-stat-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.patient-stat-icon.blue {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.patient-stat-icon.orange {
+  color: #ea580c;
+  background: #fff7ed;
+}
+
+.patient-stat-icon.green {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.patient-stat-icon.purple {
+  color: #7c3aed;
+  background: #f5f3ff;
+}
+
+.patient-stat-icon.cyan {
+  color: #0891b2;
+  background: #ecfeff;
+}
+
+.patient-stat-icon.pink {
+  color: #db2777;
+  background: #fdf2f8;
+}
+
+.patient-stat-card p {
+  margin: 0 0 8px;
+  color: #718096;
+  font-size: 13px;
+}
+
+.patient-stat-card h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 25px;
+}
+
+.patient-billing-overview {
+  margin-top: 26px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+}
+
+.patient-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #172033;
+}
+
+.patient-section-title h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.patient-billing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.patient-billing-grid span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.patient-billing-grid h3 {
+  margin: 8px 0 0;
+  color: #172033;
+  font-size: 21px;
+}
+
+.patient-billing-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 10px 16px;
+  color: #fff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.patient-loading,
+.patient-error {
+  padding: 30px;
+  text-align: center;
+  background: #fff;
+  border-radius: 10px;
+  color: #64748b;
+}
+
+.patient-error {
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .patient-dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .patient-billing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .patient-dashboard {
+    padding: 16px;
+  }
+
+  .patient-dashboard-heading h1 {
+    font-size: 22px;
+  }
+
+  .patient-dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .patient-stat-card {
+    min-height: 95px;
+    padding: 16px;
+  }
+
+  .patient-billing-overview {
+    padding: 18px;
+  }
+
+  .patient-billing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+}

@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 
 import adminDashboardRoutes from "./routes/adminDashboardRoutes.js";
 dotenv.config();
+
 import adminUserRoutes from "./routes/adminUserRoutes.js";
 import adminPatientRoutes from "./routes/adminPatientRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
@@ -20,6 +21,11 @@ import medicineRoutes from "./routes/medicineRoutes.js";
 import prescriptionRoutes from "./routes/prescriptionRoutes.js";
 import labTestRoutes from "./routes/labTestRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
+import patientPortalRoutes from "./routes/patientPortalRoutes.js";
+import adminReportsRoutes from "./routes/adminReportsRoutes.js";
+import adminSettingsRoutes from "./routes/adminSettingsRoutes.js";
+import hospitalSettingsRoutes from "./routes/hospitalSettingsRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 const app = express();
 
 app.use(cors({
@@ -35,23 +41,41 @@ app.get("/", (req, res) => {
   });
 });
 
+// Authentication
 app.use("/api/auth", authRoutes);
+
+// Admin
 app.use("/api/admin", adminDashboardRoutes);
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/patients", adminPatientRoutes);
-app.use("/api/appointments", appointmentRoutes);
 app.use("/api/admin/doctors", adminDoctorRoutes);
+app.use("/api/admin/reports", adminReportsRoutes);
+
+// Appointments
+app.use("/api/appointments", appointmentRoutes);
+
+// Doctor
 app.use("/api/doctor", doctorRoutes);
-
 app.use("/api/doctor/lab", doctorLabRoutes);
-app.use("/api/lab", labRoutes);
-app.use("/api/pharmacy/medicines", medicineRoutes);
 
+// Laboratory
+app.use("/api/lab", labRoutes);
+app.use("/api/lab-tests", labTestRoutes);
+
+// Pharmacy
+app.use("/api/pharmacy/medicines", medicineRoutes);
 app.use("/api/prescriptions", prescriptionRoutes);
 
+// Billing
 app.use("/api/billing", billingRoutes);
 
-app.use("/api/lab-tests", labTestRoutes);
+// Patient Portal
+app.use("/api/patient-portal", patientPortalRoutes);
+
+app.use("/api/admin/settings", adminSettingsRoutes);
+
+app.use("/api/admin/settings", hospitalSettingsRoutes);
+app.use("/api/notifications", notificationRoutes);
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

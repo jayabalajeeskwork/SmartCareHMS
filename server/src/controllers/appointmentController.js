@@ -1,6 +1,7 @@
 
 import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
+import createNotification from "../utils/createNotification.js";
 
 // Generate appointment number
 const generateAppointmentNo = () => {
@@ -146,6 +147,28 @@ export const createAppointment = async (req, res) => {
       .populate("patient", "hospitalId name mobile")
       .populate("doctor", "hospitalId name mobile")
       .populate("createdBy", "hospitalId name role");
+
+    // Notification: Doctor
+    await createNotification({
+      recipient: appointment.doctor,
+      title: "New Appointment",
+      message: `A new appointment ${appointment.appointmentNo} has been scheduled for ${patient.name}.`,
+      type: "appointment",
+      sourceModel: "Appointment",
+      sourceId: appointment._id,
+      eventKey: `appointment-created-doctor-${appointment._id}`
+    });
+
+    // Notification: Patient
+    await createNotification({
+      recipient: appointment.patient,
+      title: "Appointment Booked",
+      message: `Your appointment ${appointment.appointmentNo} has been successfully scheduled with Dr. ${doctor.name}.`,
+      type: "appointment",
+      sourceModel: "Appointment",
+      sourceId: appointment._id,
+      eventKey: `appointment-created-patient-${appointment._id}`
+    });
 
     return res.status(201).json({
       message: "Appointment created successfully",
@@ -330,8 +353,51 @@ export const updateAppointmentStatus = async (req, res) => {
       });
     }
 
+    // Preserve previous status for notification event tracking
+    const previousStatus = appointment.status;
+
     appointment.status = status;
     await appointment.save();
+
+    // Notification messages
+    const statusMessage = {
+      checked_in: "has checked in.",
+      in_consultation: "is now in consultation.",
+      completed: "has been completed.",
+      cancelled: "has been cancelled.",
+      no_show: "has been marked as no-show."
+    };
+
+    // Notify the other appointment participant
+    const notificationRecipients = [
+      {
+        id: appointment.patient,
+        role: "patient"
+      },
+      {
+        id: appointment.doctor,
+        role: "doctor"
+      }
+    ];
+
+    for (const recipient of notificationRecipients) {
+      // Do not notify the person who performed the action
+      if (
+        recipient.id.toString() === req.user._id.toString()
+      ) {
+        continue;
+      }
+
+      await createNotification({
+        recipient: recipient.id,
+        title: "Appointment Status Updated",
+        message: `${appointment.appointmentNo} ${statusMessage[status]}`,
+        type: "appointment",
+        sourceModel: "Appointment",
+        sourceId: appointment._id,
+        eventKey: `appointment-status-${appointment._id}-${previousStatus}-${status}-${recipient.role}`
+      });
+    }
 
     const updated = await Appointment.findById(appointment._id)
       .populate("patient", "hospitalId name mobile")

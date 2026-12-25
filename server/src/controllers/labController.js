@@ -5,6 +5,7 @@ import LabRequest from "../models/LabRequest.js";
 import LabTest from "../models/LabTest.js";
 import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
+import createNotification from "../utils/createNotification.js";
 
 const populateLabRequest = (query) =>
   query
@@ -139,6 +140,37 @@ export const createLabRequest = async (req, res) => {
       }))
     });
 
+    // Notify active laboratory staff
+    const labStaff = await User.find({
+      role: "lab_staff",
+      isActive: true
+    }).select("_id");
+
+    await Promise.all(
+      labStaff.map((staff) =>
+        createNotification({
+          recipient: staff._id,
+          title: "New Laboratory Request",
+          message: `New laboratory request ${request.requestNo} has been created for ${patient.name}.`,
+          type: "laboratory",
+          sourceModel: "LabRequest",
+          sourceId: request._id,
+          eventKey: `lab-request-created-staff-${request._id}-${staff._id}`
+        })
+      )
+    );
+
+    // Notify patient
+    await createNotification({
+      recipient: request.patient,
+      title: "Laboratory Request Created",
+      message: `Your doctor has requested laboratory tests. Request number: ${request.requestNo}.`,
+      type: "laboratory",
+      sourceModel: "LabRequest",
+      sourceId: request._id,
+      eventKey: `lab-request-created-patient-${request._id}`
+    });
+
     const populated = await populateLabRequest(
       LabRequest.findById(request._id)
     );
@@ -265,6 +297,37 @@ export const updateLabStatus = async (req, res) => {
 
     await request.save();
 
+    // Notify doctor and patient about the status change
+    const statusMessages = {
+      sample_collected: "The sample has been collected.",
+      processing: "Laboratory processing has started."
+    };
+
+    const recipients = [
+      {
+        id: request.doctor,
+        role: "doctor"
+      },
+      {
+        id: request.patient,
+        role: "patient"
+      }
+    ];
+
+    await Promise.all(
+      recipients.map((recipient) =>
+        createNotification({
+          recipient: recipient.id,
+          title: "Laboratory Status Updated",
+          message: `${request.requestNo}: ${statusMessages[status]}`,
+          type: "laboratory",
+          sourceModel: "LabRequest",
+          sourceId: request._id,
+          eventKey: `lab-status-${request._id}-${status}-${recipient.role}`
+        })
+      )
+    );
+
     const populated = await populateLabRequest(
       LabRequest.findById(request._id)
     );
@@ -349,6 +412,28 @@ export const completeLabReport = async (req, res) => {
         testName: test.testName,
         unitPrice: test.unitPrice
       }))
+    });
+
+    // Notify doctor
+    await createNotification({
+      recipient: request.doctor,
+      title: "Laboratory Report Ready",
+      message: `Laboratory report ${request.requestNo} has been completed and is ready for review.`,
+      type: "laboratory",
+      sourceModel: "LabRequest",
+      sourceId: request._id,
+      eventKey: `lab-report-completed-doctor-${request._id}`
+    });
+
+    // Notify patient
+    await createNotification({
+      recipient: request.patient,
+      title: "Laboratory Report Completed",
+      message: `Your laboratory report ${request.requestNo} is now available.`,
+      type: "laboratory",
+      sourceModel: "LabRequest",
+      sourceId: request._id,
+      eventKey: `lab-report-completed-patient-${request._id}`
     });
 
     const populated = await populateLabRequest(

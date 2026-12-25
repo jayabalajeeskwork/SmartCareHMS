@@ -1,0 +1,256 @@
+
+.patient-profile-page {
+  width: 100%;
+  padding: 24px;
+  color: #172033;
+}
+
+.patient-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.patient-profile-eyebrow {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.patient-profile-header h1 {
+  margin: 7px 0;
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.patient-profile-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.patient-profile-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #dbe3ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.patient-profile-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.patient-profile-error {
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.patient-profile-message,
+.patient-profile-empty {
+  padding: 45px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #64748b;
+  text-align: center;
+}
+
+.patient-profile-empty h3 {
+  margin: 12px 0 7px;
+  color: #1e293b;
+}
+
+.patient-profile-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.patient-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 22px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.patient-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.patient-profile-identity-details {
+  min-width: 0;
+}
+
+.patient-profile-identity-details h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.patient-profile-role {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.patient-profile-identity-details p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.patient-profile-active {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.patient-profile-section {
+  padding: 21px;
+  margin-bottom: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.patient-profile-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 15px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid #edf0f5;
+  color: #2563eb;
+}
+
+.patient-profile-section-heading h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 15px;
+}
+
+.patient-profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.patient-profile-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.patient-profile-info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.patient-profile-info-item div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.patient-profile-info-item span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.patient-profile-info-item strong {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .patient-profile-page {
+    padding: 17px;
+  }
+
+  .patient-profile-header h1 {
+    font-size: 23px;
+  }
+
+  .patient-profile-section {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 560px) {
+  .patient-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .patient-profile-refresh {
+    width: 100%;
+  }
+
+  .patient-profile-identity {
+    flex-wrap: wrap;
+    padding: 17px;
+  }
+
+  .patient-profile-active {
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .patient-profile-info-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

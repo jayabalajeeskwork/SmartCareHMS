@@ -7,6 +7,7 @@ import LabRequest from "../models/LabRequest.js";
 import Prescription from "../models/Prescription.js";
 import BillingInvoice from "../models/BillingInvoice.js";
 import User from "../models/User.js";
+import createNotification from "../utils/createNotification.js";
 
 const roundMoney = (value) =>
   Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -327,6 +328,20 @@ export const generateInvoice = async (req, res) => {
 
     await invoice.save();
 
+    // =========================================
+    // NOTIFICATION: NEW CHARGES ADDED
+    // =========================================
+
+    await createNotification({
+      recipient: invoice.patient,
+      title: "Invoice Updated",
+      message: `${missingItems.length} new charge(s) have been added to invoice ${invoice.invoiceNo}. Please review your updated invoice.`,
+      type: "billing",
+      sourceModel: "BillingInvoice",
+      sourceId: invoice._id,
+      eventKey: `invoice-charges-added-${invoice._id}-${invoice.updatedAt.getTime()}`
+    });
+
     const populatedInvoice = await populateInvoice(invoice._id);
 
     return res.json({
@@ -379,6 +394,20 @@ export const issueInvoice = async (req, res) => {
     updatePaymentStatus(invoice);
 
     await invoice.save();
+
+    // =========================================
+    // NOTIFICATION: INVOICE ISSUED
+    // =========================================
+
+    await createNotification({
+      recipient: invoice.patient,
+      title: "New Invoice Available",
+      message: `Invoice ${invoice.invoiceNo} has been issued. Amount payable: ₹${invoice.grandTotal.toFixed(2)}.`,
+      type: "billing",
+      sourceModel: "BillingInvoice",
+      sourceId: invoice._id,
+      eventKey: `invoice-issued-${invoice._id}`
+    });
 
     return res.json({
       message: "Invoice issued successfully",
@@ -464,6 +493,24 @@ export const recordPayment = async (req, res) => {
     updatePaymentStatus(invoice);
 
     await invoice.save();
+
+    // =========================================
+    // NOTIFICATION: PAYMENT RECORDED
+    // =========================================
+
+    const latestPayment = invoice.payments[
+      invoice.payments.length - 1
+    ];
+
+    await createNotification({
+      recipient: invoice.patient,
+      title: "Payment Received",
+      message: `Your payment of ₹${paymentAmount.toFixed(2)} for invoice ${invoice.invoiceNo} has been recorded successfully. Remaining balance: ₹${invoice.balanceDue.toFixed(2)}.`,
+      type: "billing",
+      sourceModel: "BillingInvoice",
+      sourceId: invoice._id,
+      eventKey: `payment-recorded-${invoice._id}-${latestPayment.paymentNo}`
+    });
 
     return res.json({
       message: "Payment recorded successfully",
