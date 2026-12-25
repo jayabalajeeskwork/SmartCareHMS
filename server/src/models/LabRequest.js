@@ -8,18 +8,30 @@ const testResultSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+
+    // Price copied from LabTest catalog when request is created.
+    // Null supports older requests that have no recorded price.
+    unitPrice: {
+      type: Number,
+      min: 0,
+      default: null
+    },
+
     result: {
       type: String,
       default: ""
     },
+
     unit: {
       type: String,
       default: ""
     },
+
     referenceRange: {
       type: String,
       default: ""
     },
+
     remarks: {
       type: String,
       default: ""

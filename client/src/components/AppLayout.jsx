@@ -15,7 +15,8 @@ import {
   LogOut,
   Menu,
   X,
-  Bell
+  Bell,
+  ClipboardList
 } from "lucide-react";
 
 import "./AppLayout.css";
@@ -28,19 +29,20 @@ const menus = {
     { label: "Appointments", path: "/admin/appointments", icon: CalendarDays },
     { label: "Doctors", path: "/admin/doctors", icon: Stethoscope },
     { label: "Laboratory", path: "/admin/laboratory", icon: FlaskConical },
+    { label: "Lab Test Prices", path: "/admin/lab-tests", icon: ClipboardList },
     { label: "Pharmacy", path: "/pharmacy/medicines", icon: Pill },
     { label: "Billing", path: "/admin/billing", icon: Receipt },
     { label: "Settings", path: "/admin/settings", icon: Settings }
   ],
 
-doctor: [
-  { label: "Overview", path: "/doctor", icon: LayoutDashboard },
-  { label: "My Patients", path: "/doctor/patients", icon: UserRound },
-  { label: "Appointments", path: "/doctor/appointments", icon: CalendarDays },
-  { label: "Consultations", path: "/doctor/appointments", icon: Stethoscope },
-  { label: "Lab Requests", path: "/doctor/lab-requests", icon: FlaskConical },
-  { label: "Lab Reports", path: "/doctor/lab-reports", icon: FlaskConical }
-],
+  doctor: [
+    { label: "Overview", path: "/doctor", icon: LayoutDashboard },
+    { label: "My Patients", path: "/doctor/patients", icon: UserRound },
+    { label: "Appointments", path: "/doctor/appointments", icon: CalendarDays },
+    { label: "Consultations", path: "/doctor/appointments", icon: Stethoscope },
+    { label: "Lab Requests", path: "/doctor/lab-requests", icon: FlaskConical },
+    { label: "Lab Reports", path: "/doctor/lab-reports", icon: FlaskConical }
+  ],
 
   receptionist: [
     { label: "Overview", path: "/receptionist", icon: LayoutDashboard },
@@ -100,7 +102,6 @@ export default function AppLayout({ children }) {
 
   return (
     <div className="app-layout">
-
       {open && (
         <button
           className="sidebar-overlay"
@@ -110,7 +111,6 @@ export default function AppLayout({ children }) {
       )}
 
       <aside className={`app-sidebar ${open ? "sidebar-open" : ""}`}>
-
         <div className="sidebar-brand">
           <div className="brand-logo">SC</div>
 
@@ -172,13 +172,10 @@ export default function AppLayout({ children }) {
             <span>Logout</span>
           </button>
         </div>
-
       </aside>
 
       <main className="app-main">
-
         <header className="app-topbar">
-
           <button
             className="sidebar-menu-button"
             onClick={() => setOpen(true)}
@@ -195,15 +192,12 @@ export default function AppLayout({ children }) {
             <Bell size={19} />
             <span>{user?.name}</span>
           </div>
-
         </header>
 
         <section className="app-page-content">
           {children}
         </section>
-
       </main>
-
     </div>
   );
 }

@@ -32,7 +32,8 @@ import MedicineManagement from "./pages/pharmacy/MedicineManagement";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import PrescriptionManagement from "./pages/pharmacy/PrescriptionManagement";
-
+import LabTestManagement from "./pages/admin/LabTestManagement";
+import BillingManagement from "./pages/admin/BillingManagement";
 function RoleRedirect() {
   const { user } = useAuth();
 
@@ -267,6 +268,23 @@ function AppRoutes() {
   element={
     <ProtectedRoute>
       <PharmacyPrescriptionRoute />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/admin/lab-tests"
+  element={
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <LabTestManagement />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/admin/billing"
+  element={
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <BillingManagement />
     </ProtectedRoute>
   }
 />

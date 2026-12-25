@@ -1,6 +1,48 @@
 
 import mongoose from "mongoose";
 
+// Individual medicine batch dispensing history
+const dispensingRecordSchema = new mongoose.Schema(
+  {
+    medicine: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Medicine",
+      required: true
+    },
+
+    batchNumber: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1
+    },
+
+    unitPrice: {
+      type: Number,
+      required: true,
+      min: 0
+    },
+
+    dispensedAt: {
+      type: Date,
+      default: Date.now
+    },
+
+    dispensedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    }
+  },
+  { _id: true }
+);
+
+// Prescription medicine item
 const prescriptionItemSchema = new mongoose.Schema(
   {
     medicineName: {
@@ -8,16 +50,19 @@ const prescriptionItemSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+
     genericName: {
       type: String,
       trim: true,
       default: ""
     },
+
     strength: {
       type: String,
       required: true,
       trim: true
     },
+
     dosageForm: {
       type: String,
       required: true,
@@ -33,46 +78,61 @@ const prescriptionItemSchema = new mongoose.Schema(
         "Other"
       ]
     },
+
     dosage: {
       type: String,
       required: true,
       trim: true
     },
+
     frequency: {
       type: String,
       required: true,
       trim: true
     },
+
     duration: {
       type: String,
       required: true,
       trim: true
     },
+
     quantity: {
       type: Number,
       required: true,
       min: 1
     },
+
     instructions: {
       type: String,
       trim: true,
       default: ""
     },
+
+    // Total quantity already dispensed
     dispensedQuantity: {
       type: Number,
       default: 0,
       min: 0
+    },
+
+    // Actual batch-wise dispensing details
+    dispensingRecords: {
+      type: [dispensingRecordSchema],
+      default: []
     }
   },
   { timestamps: true }
 );
 
+// Main prescription schema
 const prescriptionSchema = new mongoose.Schema(
   {
     prescriptionNo: {
       type: String,
       unique: true,
-      required: true
+      required: true,
+      trim: true
     },
 
     appointment: {
@@ -147,6 +207,7 @@ const prescriptionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Indexes
 prescriptionSchema.index({
   patient: 1,
   createdAt: -1
@@ -162,7 +223,10 @@ prescriptionSchema.index({
   createdAt: -1
 });
 
-export default mongoose.model(
+// Export model
+const Prescription = mongoose.model(
   "Prescription",
   prescriptionSchema
 );
+
+export default Prescription;

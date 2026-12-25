@@ -4,22 +4,34 @@ import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
 import Medicine from "../models/Medicine.js";
 
-const formatPrescription = (prescription) => ({
-  _id: prescription._id,
-  prescriptionNo: prescription.prescriptionNo,
-  appointment: prescription.appointment,
-  patient: prescription.patient,
-  doctor: prescription.doctor,
-  items: prescription.items,
-  notes: prescription.notes,
-  status: prescription.status,
-  dispensingAt: prescription.dispensingAt,
-  dispensedAt: prescription.dispensedAt,
-  dispensedBy: prescription.dispensedBy,
-  createdAt: prescription.createdAt
-});
+// =============================================
+// FORMAT PRESCRIPTION RESPONSE
+// =============================================
 
-// DOCTOR: Create prescription
+const formatPrescription = (prescription) => {
+  if (!prescription) return null;
+
+  return {
+    _id: prescription._id,
+    prescriptionNo: prescription.prescriptionNo,
+    appointment: prescription.appointment,
+    patient: prescription.patient,
+    doctor: prescription.doctor,
+    items: prescription.items,
+    notes: prescription.notes,
+    status: prescription.status,
+    dispensingAt: prescription.dispensingAt,
+    dispensedAt: prescription.dispensedAt,
+    dispensedBy: prescription.dispensedBy,
+    createdAt: prescription.createdAt,
+    updatedAt: prescription.updatedAt
+  };
+};
+
+// =============================================
+// DOCTOR: CREATE PRESCRIPTION
+// =============================================
+
 export const createPrescription = async (req, res) => {
   try {
     const {
@@ -106,10 +118,10 @@ export const createPrescription = async (req, res) => {
       ];
 
       const missing = requiredFields.some(
-        (field) => !String(item[field] || "").trim()
+        (field) => !String(item?.[field] || "").trim()
       );
 
-      const quantity = Number(item.quantity);
+      const quantity = Number(item?.quantity);
 
       if (
         missing ||
@@ -177,7 +189,10 @@ export const createPrescription = async (req, res) => {
   }
 };
 
-// DOCTOR: View own prescriptions
+// =============================================
+// DOCTOR: VIEW OWN PRESCRIPTIONS
+// =============================================
+
 export const getDoctorPrescriptions = async (req, res) => {
   try {
     const prescriptions = await Prescription.find({
@@ -191,6 +206,7 @@ export const getDoctorPrescriptions = async (req, res) => {
       .sort({ createdAt: -1 });
 
     return res.json({
+      count: prescriptions.length,
       prescriptions
     });
   } catch (error) {
@@ -202,7 +218,10 @@ export const getDoctorPrescriptions = async (req, res) => {
   }
 };
 
-// PHARMACIST: View prescriptions available for dispensing
+// =============================================
+// PHARMACIST: ACTIVE PRESCRIPTIONS
+// =============================================
+
 export const getPharmacyPrescriptions = async (req, res) => {
   try {
     const filter = {
@@ -229,6 +248,7 @@ export const getPharmacyPrescriptions = async (req, res) => {
       .sort({ createdAt: -1 });
 
     return res.json({
+      count: prescriptions.length,
       prescriptions
     });
   } catch (error) {
@@ -240,34 +260,62 @@ export const getPharmacyPrescriptions = async (req, res) => {
   }
 };
 
-// PHARMACIST: Dispense prescription and deduct medicine stock
+// =============================================
+// PHARMACIST: DISPENSE PRESCRIPTION
+// =============================================
+
 export const dispensePrescription = async (req, res) => {
   const { id } = req.params;
-  const requestedItems = req.body.items;
+  const requestedItems = req.body?.items;
 
   const stockChanges = [];
+
   let originalStatus = null;
   let claimed = false;
+  let prescriptionSaved = false;
+
+  // -------------------------------------------
+  // Restore deducted stock if prescription
+  // has not been saved successfully.
+  // -------------------------------------------
 
   const restoreStock = async () => {
-    for (const change of [...stockChanges].reverse()) {
-      const restored = await Medicine.updateOne(
-        { _id: change.medicineId },
-        {
-          $inc: {
-            quantity: change.quantity
-          }
-        }
-      );
+    const rollbackErrors = [];
 
-      if (restored.modifiedCount !== 1) {
-        throw new Error(
-          `Unable to restore stock for batch ${change.medicineId}`
+    for (const change of [...stockChanges].reverse()) {
+      try {
+        const restored = await Medicine.updateOne(
+          {
+            _id: change.medicineId,
+            quantity: { $gte: 0 }
+          },
+          {
+            $inc: {
+              quantity: change.quantity
+            }
+          }
         );
+
+        if (restored.modifiedCount !== 1) {
+          throw new Error(
+            `Unable to restore batch ${change.medicineId}`
+          );
+        }
+
+        // Remove only after successful restoration.
+        const index = stockChanges.indexOf(change);
+
+        if (index !== -1) {
+          stockChanges.splice(index, 1);
+        }
+      } catch (error) {
+        rollbackErrors.push(error.message);
       }
     }
 
-    stockChanges.length = 0;
+    if (rollbackErrors.length > 0) {
+      throw new Error(rollbackErrors.join("; "));
+    }
   };
 
   try {
@@ -279,6 +327,10 @@ export const dispensePrescription = async (req, res) => {
         message: "Invalid dispensing items."
       });
     }
+
+    // -----------------------------------------
+    // Find prescription
+    // -----------------------------------------
 
     const existing = await Prescription.findById(id);
 
@@ -294,14 +346,17 @@ export const dispensePrescription = async (req, res) => {
       )
     ) {
       return res.status(400).json({
-        message:
-          "This prescription cannot be dispensed."
+        message: "This prescription cannot be dispensed."
       });
     }
 
     originalStatus = existing.status;
 
-    // Claim prescription to prevent simultaneous dispensing.
+    // -----------------------------------------
+    // Claim prescription
+    // Prevent simultaneous dispensing
+    // -----------------------------------------
+
     const prescription = await Prescription.findOneAndUpdate(
       {
         _id: id,
@@ -325,6 +380,10 @@ export const dispensePrescription = async (req, res) => {
 
     claimed = true;
 
+    // -----------------------------------------
+    // Selected prescription items
+    // -----------------------------------------
+
     const selectedItems =
       requestedItems === undefined
         ? prescription.items.map((item) => ({
@@ -345,12 +404,19 @@ export const dispensePrescription = async (req, res) => {
 
     const seenItems = new Set();
 
-    // Expiry is evaluated by calendar day, so a batch remains
-    // eligible throughout its printed expiry date.
+    // Use calendar-day expiry validation.
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    // -----------------------------------------
+    // Process each selected medicine
+    // -----------------------------------------
+
     for (const selected of selectedItems) {
+      if (!selected || typeof selected !== "object") {
+        throw new Error("Invalid dispensing item.");
+      }
+
       const itemId = String(
         selected.prescriptionItemId || ""
       );
@@ -398,7 +464,10 @@ export const dispensePrescription = async (req, res) => {
         );
       }
 
-      // Find active, unexpired batches matching the prescription.
+      // ---------------------------------------
+      // Find matching active medicine batches
+      // ---------------------------------------
+
       const batches = await Medicine.find({
         medicineName: item.medicineName,
         strength: item.strength,
@@ -413,7 +482,10 @@ export const dispensePrescription = async (req, res) => {
 
       let pendingQuantity = quantity;
 
-      // FEFO: deduct from the earliest-expiring batch first.
+      // ---------------------------------------
+      // FEFO: First Expiry, First Out
+      // ---------------------------------------
+
       for (const batch of batches) {
         if (pendingQuantity <= 0) {
           break;
@@ -424,7 +496,6 @@ export const dispensePrescription = async (req, res) => {
           pendingQuantity
         );
 
-        // Atomic deduction prevents negative stock.
         const updatedBatch = await Medicine.findOneAndUpdate(
           {
             _id: batch._id,
@@ -444,9 +515,20 @@ export const dispensePrescription = async (req, res) => {
           continue;
         }
 
+        // Record deduction for rollback.
         stockChanges.push({
           medicineId: batch._id,
           quantity: available
+        });
+
+        // Save actual batch-level dispensing details.
+        item.dispensingRecords.push({
+          medicine: batch._id,
+          batchNumber: batch.batchNumber,
+          quantity: available,
+          unitPrice: batch.unitPrice,
+          dispensedAt: new Date(),
+          dispensedBy: req.user._id
         });
 
         pendingQuantity -= available;
@@ -460,6 +542,10 @@ export const dispensePrescription = async (req, res) => {
 
       item.dispensedQuantity += quantity;
     }
+
+    // -----------------------------------------
+    // Calculate prescription status
+    // -----------------------------------------
 
     const allDispensed = prescription.items.every(
       (item) =>
@@ -477,12 +563,25 @@ export const dispensePrescription = async (req, res) => {
       : "pending";
 
     prescription.dispensingAt = null;
+
     prescription.dispensedAt = allDispensed
       ? new Date()
       : null;
+
     prescription.dispensedBy = req.user._id;
 
+    // -----------------------------------------
+    // Save prescription
+    // -----------------------------------------
+
     await prescription.save();
+
+    // Mark saved BEFORE population or response work.
+    prescriptionSaved = true;
+
+    // -----------------------------------------
+    // Populate response
+    // -----------------------------------------
 
     const populated = await Prescription.findById(
       prescription._id
@@ -504,12 +603,26 @@ export const dispensePrescription = async (req, res) => {
   } catch (error) {
     console.error("Dispense prescription error:", error);
 
+    // -----------------------------------------
+    // Do not rollback after successful save
+    // -----------------------------------------
+
+    if (prescriptionSaved) {
+      return res.status(500).json({
+        message:
+          "Dispensing was saved successfully, but the response could not be prepared. Refresh the dispensing history."
+      });
+    }
+
+    // -----------------------------------------
+    // Rollback stock and prescription claim
+    // -----------------------------------------
+
     try {
-      // Compensating stock rollback.
       await restoreStock();
 
       if (claimed) {
-        await Prescription.findOneAndUpdate(
+        const reset = await Prescription.findOneAndUpdate(
           {
             _id: id,
             status: "dispensing"
@@ -521,17 +634,75 @@ export const dispensePrescription = async (req, res) => {
             }
           }
         );
+
+        if (!reset) {
+          throw new Error(
+            "Unable to reset prescription dispensing status."
+          );
+        }
       }
     } catch (rollbackError) {
       console.error(
         "Dispensing rollback failed. Manual reconciliation required:",
         rollbackError
       );
+
+      return res.status(500).json({
+        message:
+          "Dispensing failed and stock rollback needs manual reconciliation. Check inventory before retrying."
+      });
     }
 
     return res.status(400).json({
       message:
         error.message || "Unable to dispense prescription."
+    });
+  }
+};
+
+// =============================================
+// PHARMACIST: DISPENSING HISTORY
+// =============================================
+
+export const getDispensingHistory = async (req, res) => {
+  try {
+    const prescriptions = await Prescription.find({
+      status: {
+        $in: ["dispensed", "partially_dispensed"]
+      },
+      "items.dispensingRecords.0": {
+        $exists: true
+      }
+    })
+      .populate("patient", "name hospitalId")
+      .populate("doctor", "name hospitalId")
+      .populate("dispensedBy", "name hospitalId")
+      .populate(
+        "appointment",
+        "appointmentNo appointmentDate appointmentTime"
+      )
+      .populate(
+        "items.dispensingRecords.medicine",
+        "medicineName strength dosageForm batchNumber unitPrice"
+      )
+      .populate(
+        "items.dispensingRecords.dispensedBy",
+        "name hospitalId"
+      )
+      .sort({
+        dispensedAt: -1,
+        updatedAt: -1
+      });
+
+    return res.json({
+      count: prescriptions.length,
+      prescriptions: prescriptions.map(formatPrescription)
+    });
+  } catch (error) {
+    console.error("Dispensing history error:", error);
+
+    return res.status(500).json({
+      message: "Unable to fetch dispensing history."
     });
   }
 };

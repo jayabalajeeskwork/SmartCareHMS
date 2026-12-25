@@ -1,0 +1,400 @@
+
+.billing-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+  padding: 24px;
+  color: #172033;
+}
+
+.billing-header,
+.billing-table-heading,
+.billing-detail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.billing-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.billing-header p,
+.billing-card > p {
+  color: #64748b;
+  margin: 0;
+}
+
+.billing-header button,
+.billing-filters button,
+.billing-generate-row button,
+.billing-detail-heading button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.billing-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.billing-summary > div,
+.billing-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.billing-summary span,
+.billing-patient-info span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.billing-summary strong {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+
+.billing-card {
+  margin-bottom: 22px;
+}
+
+.billing-card h2 {
+  margin: 0 0 12px;
+  font-size: 19px;
+}
+
+.billing-generate-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.billing-generate-row select,
+.billing-filters input,
+.billing-filters select,
+.billing-payment-grid input,
+.billing-payment-grid select {
+  min-width: 0;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+}
+
+.billing-generate-row select {
+  max-width: 600px;
+}
+
+.billing-generate-row button:disabled,
+.billing-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.billing-table-heading {
+  flex-wrap: wrap;
+}
+
+.billing-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.billing-filters input {
+  width: 230px;
+}
+
+.billing-filters select {
+  width: 160px;
+}
+
+.billing-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.billing-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+.billing-table th,
+.billing-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.billing-table th {
+  background: #f8fafc;
+  color: #475569;
+}
+
+.billing-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+}
+
+.billing-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.billing-status.paid {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.billing-status.partially_paid {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.billing-status.issued {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.billing-status.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.billing-view-button {
+  padding: 7px 12px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: white;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.billing-muted {
+  color: #64748b;
+  padding: 14px 0;
+}
+
+.billing-success,
+.billing-error {
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 16px;
+}
+
+.billing-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.billing-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.billing-detail {
+  border-top: 3px solid #2563eb;
+}
+
+.billing-detail-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.billing-patient-info {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 0;
+}
+
+.billing-patient-info strong {
+  overflow-wrap: anywhere;
+}
+
+.billing-totals {
+  width: 100%;
+  max-width: 360px;
+  margin: 20px 0 20px auto;
+}
+
+.billing-totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.billing-payment-form {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 20px;
+  margin-top: 20px;
+}
+
+.billing-payment-form h3,
+.billing-payment-history h3 {
+  margin-top: 0;
+}
+
+.billing-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 15px 0;
+}
+
+.billing-payment-grid label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.billing-primary {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 18px;
+  color: white;
+  background: #2563eb;
+  cursor: pointer;
+}
+
+.billing-payment-history {
+  margin-top: 25px;
+}
+
+.billing-payment-history > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.billing-print-button {
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid #64748b;
+  background: white;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .billing-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .billing-patient-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .billing-payment-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .billing-page {
+    padding: 14px;
+  }
+
+  .billing-header,
+  .billing-table-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .billing-header h1 {
+    font-size: 22px;
+  }
+
+  .billing-summary {
+    gap: 10px;
+  }
+
+  .billing-summary > div,
+  .billing-card {
+    padding: 14px;
+  }
+
+  .billing-summary strong {
+    font-size: 18px;
+  }
+
+  .billing-generate-row {
+    flex-direction: column;
+  }
+
+  .billing-generate-row select {
+    max-width: none;
+  }
+
+  .billing-filters {
+    flex-direction: column;
+  }
+
+  .billing-filters input,
+  .billing-filters select {
+    width: 100%;
+  }
+
+  .billing-patient-info {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .billing-detail-heading {
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .billing-detail,
+  .billing-detail * {
+    visibility: visible;
+  }
+
+  .billing-detail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .billing-detail-heading button,
+  .billing-payment-form,
+  .billing-print-button {
+    display: none !important;
+  }
+}

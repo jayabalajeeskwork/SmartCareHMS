@@ -1,5 +1,8 @@
 
+import mongoose from "mongoose";
+
 import LabRequest from "../models/LabRequest.js";
+import LabTest from "../models/LabTest.js";
 import Appointment from "../models/Appointment.js";
 import User from "../models/User.js";
 
@@ -9,23 +12,12 @@ const populateLabRequest = (query) =>
     .populate("doctor", "hospitalId name")
     .populate("collectedBy", "hospitalId name")
     .populate("processedBy", "hospitalId name")
-    .populate("appointment", "appointmentNo appointmentDate appointmentTime reason");
+    .populate(
+      "appointment",
+      "appointmentNo appointmentDate appointmentTime reason"
+    );
 
 const generateRequestNo = () => `LAB-${Date.now()}`;
-
-const allowedTests = [
-  "Complete Blood Count (CBC)",
-  "Fasting Blood Sugar",
-  "Postprandial Blood Sugar",
-  "Random Blood Sugar",
-  "Lipid Profile",
-  "Liver Function Test",
-  "Kidney Function Test",
-  "Thyroid Profile",
-  "Urine Routine",
-  "HbA1c",
-  "Electrolytes"
-];
 
 // Doctor creates a laboratory request
 export const createLabRequest = async (req, res) => {
@@ -37,12 +29,18 @@ export const createLabRequest = async (req, res) => {
       clinicalIndication
     } = req.body;
 
-    if (!appointmentId || !Array.isArray(tests) || tests.length === 0) {
+    // Validate request input
+    if (
+      !mongoose.isValidObjectId(appointmentId) ||
+      !Array.isArray(tests) ||
+      tests.length === 0
+    ) {
       return res.status(400).json({
-        message: "Appointment and at least one test are required"
+        message: "Valid appointment and at least one test are required"
       });
     }
 
+    // Fetch the exact appointment selected by the doctor.
     const appointment = await Appointment.findOne({
       _id: appointmentId,
       doctor: req.user._id,
@@ -55,6 +53,7 @@ export const createLabRequest = async (req, res) => {
       });
     }
 
+    // Validate patient
     const patient = await User.findOne({
       _id: appointment.patient,
       role: "patient",
@@ -67,30 +66,77 @@ export const createLabRequest = async (req, res) => {
       });
     }
 
+    // Normalize test names
     const normalizedTests = tests.map((test) =>
       typeof test === "string" ? test.trim() : ""
     );
 
-    if (
-      normalizedTests.some(
-        (test) => !test || !allowedTests.includes(test)
-      )
-    ) {
+    if (normalizedTests.some((test) => !test)) {
       return res.status(400).json({
-        message: "One or more selected laboratory tests are invalid"
+        message: "Invalid laboratory test selection"
       });
     }
 
     const uniqueTests = [...new Set(normalizedTests)];
 
+    // Fetch active catalog tests and prices
+    const catalogTests = await LabTest.find({
+      testName: { $in: uniqueTests },
+      isActive: true
+    }).select("testName price");
+
+    const catalogMap = new Map(
+      catalogTests.map((test) => [test.testName, test])
+    );
+
+    const unavailableTests = uniqueTests.filter(
+      (name) => !catalogMap.has(name)
+    );
+
+    if (unavailableTests.length > 0) {
+      return res.status(400).json({
+        message: "Some selected laboratory tests are unavailable",
+        unavailableTests
+      });
+    }
+
+    // Snapshot server-side prices
+    const pricedTests = uniqueTests.map((name) => {
+      const catalogTest = catalogMap.get(name);
+      const price = Number(catalogTest.price);
+
+      if (!Number.isFinite(price) || price < 0) {
+        throw new Error(`Invalid catalog price for ${name}`);
+      }
+
+      return {
+        testName: catalogTest.testName,
+        unitPrice: Math.round(price * 100) / 100
+      };
+    });
+
+    // Create request using the exact appointment document fetched above.
     const request = await LabRequest.create({
       requestNo: generateRequestNo(),
       appointment: appointment._id,
-      patient: patient._id,
-      doctor: req.user._id,
-      tests: uniqueTests.map((testName) => ({ testName })),
+      patient: appointment.patient,
+      doctor: appointment.doctor,
+      tests: pricedTests,
       priority: priority === "urgent" ? "urgent" : "normal",
       clinicalIndication: String(clinicalIndication || "").trim()
+    });
+
+    // Diagnostic log to verify appointment and billing linkage.
+    console.log("LAB REQUEST CREATED:", {
+      requestNo: request.requestNo,
+      appointmentNo: appointment.appointmentNo,
+      savedAppointmentId: String(request.appointment),
+      expectedAppointmentId: String(appointment._id),
+      patientId: String(request.patient),
+      tests: request.tests.map((test) => ({
+        testName: test.testName,
+        unitPrice: test.unitPrice
+      }))
     });
 
     const populated = await populateLabRequest(
@@ -101,11 +147,12 @@ export const createLabRequest = async (req, res) => {
       message: "Laboratory request created successfully",
       request: populated
     });
+
   } catch (error) {
     console.error("Create lab request:", error);
 
     return res.status(500).json({
-      message: "Unable to create laboratory request"
+      message: error.message || "Unable to create laboratory request"
     });
   }
 };
@@ -114,10 +161,13 @@ export const createLabRequest = async (req, res) => {
 export const getDoctorLabRequests = async (req, res) => {
   try {
     const requests = await populateLabRequest(
-      LabRequest.find({ doctor: req.user._id }).sort({ createdAt: -1 })
+      LabRequest.find({
+        doctor: req.user._id
+      }).sort({ createdAt: -1 })
     );
 
     return res.json({ requests });
+
   } catch (error) {
     console.error("Doctor lab requests:", error);
 
@@ -127,7 +177,7 @@ export const getDoctorLabRequests = async (req, res) => {
   }
 };
 
-// Lab staff views laboratory requests only
+// Lab staff views laboratory requests
 export const getLabRequests = async (req, res) => {
   try {
     const filter = {};
@@ -138,6 +188,7 @@ export const getLabRequests = async (req, res) => {
 
     if (req.query.search) {
       const search = String(req.query.search).trim();
+
       const regex = new RegExp(
         search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
         "i"
@@ -154,7 +205,11 @@ export const getLabRequests = async (req, res) => {
 
       filter.$or = [
         { requestNo: regex },
-        { patient: { $in: matchingPatients.map((p) => p._id) } }
+        {
+          patient: {
+            $in: matchingPatients.map((p) => p._id)
+          }
+        }
       ];
     }
 
@@ -163,6 +218,7 @@ export const getLabRequests = async (req, res) => {
     );
 
     return res.json({ requests });
+
   } catch (error) {
     console.error("Get lab requests:", error);
 
@@ -217,6 +273,7 @@ export const updateLabStatus = async (req, res) => {
       message: "Laboratory status updated successfully",
       request: populated
     });
+
   } catch (error) {
     console.error("Update lab status:", error);
 
@@ -255,6 +312,12 @@ export const completeLabReport = async (req, res) => {
       results.map((item) => [String(item.testId), item])
     );
 
+    if (submitted.size !== request.tests.length) {
+      return res.status(400).json({
+        message: "Submitted results do not match the requested tests"
+      });
+    }
+
     for (const test of request.tests) {
       const result = submitted.get(String(test._id));
 
@@ -264,16 +327,13 @@ export const completeLabReport = async (req, res) => {
         });
       }
 
+      // Preserve testName and unitPrice.
       test.result = String(result.result).trim();
       test.unit = String(result.unit || "").trim();
-      test.referenceRange = String(result.referenceRange || "").trim();
+      test.referenceRange = String(
+        result.referenceRange || ""
+      ).trim();
       test.remarks = String(result.remarks || "").trim();
-    }
-
-    if (submitted.size !== request.tests.length) {
-      return res.status(400).json({
-        message: "Submitted results do not match the requested tests"
-      });
     }
 
     request.status = "completed";
@@ -281,6 +341,15 @@ export const completeLabReport = async (req, res) => {
     request.processedBy = req.user._id;
 
     await request.save();
+
+    console.log("LAB REPORT COMPLETED:", {
+      requestNo: request.requestNo,
+      appointmentId: String(request.appointment),
+      tests: request.tests.map((test) => ({
+        testName: test.testName,
+        unitPrice: test.unitPrice
+      }))
+    });
 
     const populated = await populateLabRequest(
       LabRequest.findById(request._id)
@@ -290,6 +359,7 @@ export const completeLabReport = async (req, res) => {
       message: "Laboratory report completed successfully",
       request: populated
     });
+
   } catch (error) {
     console.error("Complete lab report:", error);
 
@@ -310,6 +380,7 @@ export const getDoctorLabReports = async (req, res) => {
     );
 
     return res.json({ reports: requests });
+
   } catch (error) {
     console.error("Doctor lab reports:", error);
 
@@ -323,10 +394,13 @@ export const getDoctorLabReports = async (req, res) => {
 export const getLabReports = async (req, res) => {
   try {
     const reports = await populateLabRequest(
-      LabRequest.find({ status: "completed" }).sort({ completedAt: -1 })
+      LabRequest.find({
+        status: "completed"
+      }).sort({ completedAt: -1 })
     );
 
     return res.json({ reports });
+
   } catch (error) {
     console.error("Lab reports:", error);
 

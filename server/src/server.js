@@ -18,6 +18,8 @@ import doctorLabRoutes from "./routes/doctorLabRoutes.js";
 import labRoutes from "./routes/labRoutes.js";
 import medicineRoutes from "./routes/medicineRoutes.js";
 import prescriptionRoutes from "./routes/prescriptionRoutes.js";
+import labTestRoutes from "./routes/labTestRoutes.js";
+import billingRoutes from "./routes/billingRoutes.js";
 const app = express();
 
 app.use(cors({
@@ -47,6 +49,9 @@ app.use("/api/pharmacy/medicines", medicineRoutes);
 
 app.use("/api/prescriptions", prescriptionRoutes);
 
+app.use("/api/billing", billingRoutes);
+
+app.use("/api/lab-tests", labTestRoutes);
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {

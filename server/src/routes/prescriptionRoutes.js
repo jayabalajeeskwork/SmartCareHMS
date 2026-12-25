@@ -1,22 +1,22 @@
-
 import express from "express";
+import {
+  createPrescription,
+  getDoctorPrescriptions,
+  getPharmacyPrescriptions,
+  dispensePrescription,
+  getDispensingHistory
+} from "../controllers/prescriptionController.js";
+
 import {
   protect,
   allowRoles
 } from "../middleware/authMiddleware.js";
 
-import {
-  createPrescription,
-  getDoctorPrescriptions,
-  getPharmacyPrescriptions,
-  dispensePrescription
-} from "../controllers/prescriptionController.js";
-
 const router = express.Router();
 
 router.use(protect);
 
-// Doctor APIs
+// Doctor
 router.post(
   "/doctor",
   allowRoles("doctor"),
@@ -29,13 +29,21 @@ router.get(
   getDoctorPrescriptions
 );
 
-// Pharmacist APIs
+// Pharmacist
 router.get(
   "/pharmacy",
   allowRoles("pharmacist"),
   getPharmacyPrescriptions
 );
 
+// Dispensing history
+router.get(
+  "/pharmacy/dispensing-history",
+  allowRoles("pharmacist"),
+  getDispensingHistory
+);
+
+// Dispense prescription
 router.post(
   "/pharmacy/:id/dispense",
   allowRoles("pharmacist"),
