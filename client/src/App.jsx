@@ -31,6 +31,8 @@ import MedicineManagement from "./pages/pharmacy/MedicineManagement";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import PrescriptionManagement from "./pages/pharmacy/PrescriptionManagement";
+
 function RoleRedirect() {
   const { user } = useAuth();
 
@@ -141,7 +143,17 @@ function LabStaffRoute({ children }) {
 
   return children;
 }
+function PharmacyPrescriptionRoute() {
+  const { user } = useAuth();
 
+  if (!user) return <Navigate to="/login" replace />;
+
+  if (user.role !== "pharmacist") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <PrescriptionManagement />;
+}
 function AppRoutes() {
   const { user } = useAuth();
 
@@ -250,7 +262,14 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
+<Route
+  path="/pharmacy/prescriptions"
+  element={
+    <ProtectedRoute>
+      <PharmacyPrescriptionRoute />
+    </ProtectedRoute>
+  }
+/>
       {/* Default */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

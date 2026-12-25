@@ -161,41 +161,48 @@ export default function Consultation() {
       setSaving(false);
     }
   };
+const completeConsultation = async () => {
+  if (!form.diagnosis.trim()) {
+    setError("Please enter the diagnosis before completing.");
+    return;
+  }
 
-  const completeConsultation = async () => {
-    if (!form.diagnosis.trim()) {
-      setError("Please enter the diagnosis before completing.");
-      return;
-    }
+  try {
+    setSaving(true);
+    setMessage("");
+    setError("");
 
-    try {
-      setSaving(true);
-      setMessage("");
-      setError("");
+    // Save clinical details first
+    await api.put(
+      `/doctor/consultations/${appointmentId}`,
+      form
+    );
 
-      await api.put(
-        `/doctor/consultations/${appointmentId}`,
-        form
-      );
+    // Complete consultation
+    const response = await api.post(
+      `/doctor/consultations/${appointmentId}/complete`
+    );
 
-      const response = await api.post(
-        `/doctor/consultations/${appointmentId}/complete`
-      );
+    // Keep the consultation page open
+    setAppointment((previous) => ({
+      ...previous,
+      status: "completed"
+    }));
 
-      setMessage(response.data.message);
+    setMessage(
+      response.data.message ||
+      "Consultation completed successfully. You can still create the prescription."
+    );
 
-      setTimeout(() => {
-        navigate("/doctor");
-      }, 1000);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to complete consultation"
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Unable to complete consultation."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 
   // Prescription medicine fields
   const handleMedicineChange = (index, event) => {
@@ -439,12 +446,16 @@ export default function Consultation() {
 
           <div className="consultation-actions">
             <button
-              className="consultation-save-btn"
-              onClick={saveDraft}
-              disabled={saving}
-            >
-              {saving ? "Saving..." : "Save Draft"}
-            </button>
+  className="consultation-complete-btn"
+  onClick={completeConsultation}
+  disabled={saving || appointment?.status === "completed"}
+>
+  {appointment?.status === "completed"
+    ? "Consultation Completed"
+    : saving
+      ? "Processing..."
+      : "Complete Consultation"}
+</button>
 
             <button
               className="consultation-complete-btn"

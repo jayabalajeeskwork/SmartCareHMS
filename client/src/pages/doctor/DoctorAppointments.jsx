@@ -25,12 +25,15 @@ export default function DoctorAppointments() {
       if (date) params.date = date;
       if (status) params.status = status;
 
-      const response = await api.get("/doctor/appointments", { params });
+      const response = await api.get("/doctor/appointments", {
+        params
+      });
 
       setAppointments(response.data.appointments || []);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to load appointments"
+        err.response?.data?.message ||
+        "Unable to load appointments"
       );
     } finally {
       setLoading(false);
@@ -40,6 +43,10 @@ export default function DoctorAppointments() {
   useEffect(() => {
     loadAppointments();
   }, [date, status]);
+
+  const openConsultation = (appointmentId) => {
+    navigate(`/doctor/consultations/${appointmentId}`);
+  };
 
   const filteredAppointments = appointments.filter((item) => {
     const patient = item.patient || {};
@@ -66,7 +73,9 @@ export default function DoctorAppointments() {
             <p>View your assigned patient appointments.</p>
           </div>
 
-          <button onClick={loadAppointments}>Refresh</button>
+          <button onClick={loadAppointments} disabled={loading}>
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
 
         <div className="doctor-appointment-filters">
@@ -109,10 +118,13 @@ export default function DoctorAppointments() {
         </div>
 
         <div className="doctor-appointment-count">
-          Appointments Found: <strong>{filteredAppointments.length}</strong>
+          Appointments Found:{" "}
+          <strong>{filteredAppointments.length}</strong>
         </div>
 
-        {error && <p className="doctor-appointment-error">{error}</p>}
+        {error && (
+          <p className="doctor-appointment-error">{error}</p>
+        )}
 
         {loading ? (
           <p>Loading appointments...</p>
@@ -143,8 +155,12 @@ export default function DoctorAppointments() {
                     <td>{item.appointmentNo}</td>
 
                     <td>
-                      <strong>{item.patient?.name || "N/A"}</strong>
-                      <small>{item.patient?.hospitalId || ""}</small>
+                      <strong>
+                        {item.patient?.name || "N/A"}
+                      </strong>
+                      <small>
+                        {item.patient?.hospitalId || ""}
+                      </small>
                     </td>
 
                     <td>{item.patient?.mobile || "N/A"}</td>
@@ -164,9 +180,7 @@ export default function DoctorAppointments() {
                       {item.status === "checked_in" && (
                         <button
                           onClick={() =>
-                            navigate(
-                              `/doctor/consultations/${item._id}`
-                            )
+                            openConsultation(item._id)
                           }
                         >
                           Start Consultation
@@ -176,21 +190,30 @@ export default function DoctorAppointments() {
                       {item.status === "in_consultation" && (
                         <button
                           onClick={() =>
-                            navigate(
-                              `/doctor/consultations/${item._id}`
-                            )
+                            openConsultation(item._id)
                           }
                         >
                           Continue
                         </button>
                       )}
 
-                      {item.status !== "checked_in" &&
-                        item.status !== "in_consultation" && (
-                          <span className="doctor-appointment-no-action">
-                            No action
-                          </span>
-                        )}
+                      {item.status === "completed" && (
+                        <button
+                          onClick={() =>
+                            openConsultation(item._id)
+                          }
+                        >
+                          View Consultation
+                        </button>
+                      )}
+
+                      {(item.status === "scheduled" ||
+                        item.status === "cancelled" ||
+                        item.status === "no_show") && (
+                        <span className="doctor-appointment-no-action">
+                          No action
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}

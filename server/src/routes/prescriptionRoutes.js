@@ -1,11 +1,15 @@
 
 import express from "express";
-import { protect, allowRoles } from "../middleware/authMiddleware.js";
+import {
+  protect,
+  allowRoles
+} from "../middleware/authMiddleware.js";
 
 import {
   createPrescription,
   getDoctorPrescriptions,
-  getPharmacyPrescriptions
+  getPharmacyPrescriptions,
+  dispensePrescription
 } from "../controllers/prescriptionController.js";
 
 const router = express.Router();
@@ -30,6 +34,12 @@ router.get(
   "/pharmacy",
   allowRoles("pharmacist"),
   getPharmacyPrescriptions
+);
+
+router.post(
+  "/pharmacy/:id/dispense",
+  allowRoles("pharmacist"),
+  dispensePrescription
 );
 
 export default router;

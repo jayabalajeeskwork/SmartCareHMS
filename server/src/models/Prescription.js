@@ -97,8 +97,10 @@ const prescriptionSchema = new mongoose.Schema(
     items: {
       type: [prescriptionItemSchema],
       validate: {
-        validator: (items) => items.length > 0 && items.length <= 20,
-        message: "Prescription must contain between 1 and 20 medicines."
+        validator: (items) =>
+          items.length > 0 && items.length <= 20,
+        message:
+          "Prescription must contain between 1 and 20 medicines."
       }
     },
 
@@ -113,10 +115,27 @@ const prescriptionSchema = new mongoose.Schema(
       enum: [
         "pending",
         "partially_dispensed",
+        "dispensing",
         "dispensed",
         "cancelled"
       ],
       default: "pending"
+    },
+
+    dispensingAt: {
+      type: Date,
+      default: null
+    },
+
+    dispensedAt: {
+      type: Date,
+      default: null
+    },
+
+    dispensedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null
     },
 
     createdBy: {
@@ -128,8 +147,22 @@ const prescriptionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-prescriptionSchema.index({ patient: 1, createdAt: -1 });
-prescriptionSchema.index({ doctor: 1, createdAt: -1 });
-prescriptionSchema.index({ status: 1, createdAt: -1 });
+prescriptionSchema.index({
+  patient: 1,
+  createdAt: -1
+});
 
-export default mongoose.model("Prescription", prescriptionSchema);
+prescriptionSchema.index({
+  doctor: 1,
+  createdAt: -1
+});
+
+prescriptionSchema.index({
+  status: 1,
+  createdAt: -1
+});
+
+export default mongoose.model(
+  "Prescription",
+  prescriptionSchema
+);
