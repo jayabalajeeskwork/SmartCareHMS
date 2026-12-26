@@ -10,3 +10,6 @@ register is for new patients only
 patient - 9999999999
 bp
 
+cd D:\JayabalajeeSK\JBGitHub\JayabalajeeProjects\MERN\JBKMProjects\SmartCareHMS\server
+
+node src/scripts/createAdmin.js
