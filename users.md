@@ -13,3 +13,5 @@ bp
 cd D:\JayabalajeeSK\JBGitHub\JayabalajeeProjects\MERN\JBKMProjects\SmartCareHMS\server
 
 node src/scripts/createAdmin.js
+
+//admin
